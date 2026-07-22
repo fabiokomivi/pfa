@@ -16,7 +16,7 @@ export default function ParentDashboard() {
 
   return (
     <div>
-      <PageHeader title={`Bonjour ${user?.name}`} subtitle="Espace parent" />
+      <PageHeader title={`Bonjour ${user?.last_name} ${user?.first_name}`} subtitle="Espace parent" />
       <div className="grid gap-4 sm:grid-cols-2">
         <StatCard label="Mes enfants" value={kids.length} icon={Baby} tone="primary" />
         <StatCard label="Total réglé (FCFA)" value={total.toLocaleString("fr-FR")} icon={CreditCard} tone="success" />

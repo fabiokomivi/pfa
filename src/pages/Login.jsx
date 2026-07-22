@@ -3,16 +3,30 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Navigate, useNavigate } from "react-router-dom";
-import { School, LogIn } from "lucide-react";
+import { School, LogIn, UserPlus } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui-jsx/Button";
 import { Input, Label } from "@/components/ui-jsx/Form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui-jsx/Card";
+import { Modal } from "@/components/ui-jsx/Modal";
+import { parentsRepository } from "@/repository/parents.repository";
+import { studentsRepository } from "@/repository/students.repository";
+import { enrollmentsRepository } from "@/repository/enrollments.repository";
 import { toast } from "sonner";
-
+import { ROLES } from "@/lib/roles";
 const schema = z.object({
-  email: z.string().email("Email invalide"),
+  username: z.string().min(1, "Nom d'utilisateur trop court"),
   password: z.string().min(3, "Mot de passe trop court"),
+});
+
+const enrollSchema = z.object({
+  first_name: z.string().min(1, "Requis"),
+  last_name: z.string().min(1, "Requis"),
+  username: z.string().min(1, "Requis"),
+  password: z.string().min(1, "Requis"),
+  telephone: z.string().min(1, "Requis"),
+  email: z.string().email("Email invalide"),
+
 });
 
 const demoAccounts = [
@@ -27,9 +41,11 @@ export default function Login() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
+  const [openEnroll, setOpenEnroll] = useState(false);
+
   const { register, handleSubmit, setValue, formState: { errors } } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { email: "", password: "" },
+    defaultValues: { username: "", password: "" },
   });
 
   if (user) return <Navigate to="/dashboard" replace />;
@@ -37,7 +53,7 @@ export default function Login() {
   const onSubmit = async (values) => {
     setSubmitting(true);
     try {
-      await login(values.email, values.password);
+      await login(values.username, values.password);
       toast.success("Bienvenue !");
       navigate("/dashboard", { replace: true });
     } catch (e) {
@@ -48,7 +64,7 @@ export default function Login() {
   };
 
   const useDemo = (acc) => {
-    setValue("email", acc.email);
+    setValue("username", acc.email);
     setValue("password", acc.password);
   };
 
@@ -87,9 +103,9 @@ export default function Login() {
           <CardContent>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-2">
-                <Label>Email</Label>
-                <Input type="email" placeholder="vous@ecole.bf" {...register("email")} />
-                {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+                <Label>Nom d'utilisateur</Label>
+                <Input type="text" placeholder="Nom d'utilisateur" {...register("username")} />
+                {errors.username && <p className="text-xs text-destructive">{errors.username.message}</p>}
               </div>
               <div className="space-y-2">
                 <Label>Mot de passe</Label>
@@ -102,24 +118,114 @@ export default function Login() {
               </Button>
             </form>
 
-            <div className="mt-6">
-              <p className="text-xs font-medium text-muted-foreground mb-2">Comptes de démonstration</p>
-              <div className="grid grid-cols-1 gap-1">
-                {demoAccounts.map((acc) => (
-                  <button
-                    key={acc.email}
-                    onClick={() => useDemo(acc)}
-                    className="text-left text-xs px-3 py-2 rounded-md border hover:bg-muted transition-colors"
-                  >
-                    <span className="font-medium">{acc.role}</span>{" "}
-                    <span className="text-muted-foreground">— {acc.email} / {acc.password}</span>
-                  </button>
-                ))}
-              </div>
+            <div className="mt-4 text-center text-sm">
+              <button
+                type="button"
+                onClick={() => setOpenEnroll(true)}
+                className="text-primary hover:underline inline-flex items-center gap-1"
+              >
+                <UserPlus className="h-4 w-4" />
+                Je n'ai pas de compte
+              </button>
             </div>
+
+            
           </CardContent>
         </Card>
       </div>
+
+      <ParentEnrollmentModal open={openEnroll} onOpenChange={setOpenEnroll} />
     </div>
+  );
+}
+
+function ParentEnrollmentModal({ open, onOpenChange }) {
+  const [submitting, setSubmitting] = useState(false);
+  const { register, handleSubmit, reset, formState: { errors } } = useForm({
+    resolver: zodResolver(enrollSchema),
+    defaultValues: {
+      first_name: "", last_name: "", telephone: "", email: "",
+      username: "", password: ""
+    },
+  });
+
+  const onSubmit = async (v) => {
+    setSubmitting(true);
+    try {
+      const { data: parent } = await parentsRepository.create({
+        first_name: v.first_name,
+        last_name: v.last_name,
+        telephone: v.telephone,
+        email: v.email,
+        username: v.username,
+        password: v.password,
+        is_active: true,
+        role: ROLES.PARENT,
+      });
+
+      toast.success("Compte créé avec succès ! Vous pouvez maintenant vous connecter.");
+      reset();
+      onOpenChange(false);
+    } catch (e) {
+      toast.error(e.response?.data?.message || "Compte non créé. Veuillez réessayer.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const fieldErr = (name) => errors[name] && <p className="text-xs text-destructive">{errors[name].message}</p>;
+
+  return (
+    <Modal
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Creation de compte parent"
+      description="Renseignez vos informations."
+      className="max-w-2xl"
+    >
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 max-h-[70vh] overflow-y-auto pr-1">
+        <div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label>Prénom</Label>
+              <Input {...register("first_name")} />
+              {fieldErr("first_name")}
+            </div>
+            <div className="space-y-1.5">
+              <Label>Nom</Label>
+              <Input {...register("last_name")} />
+              {fieldErr("last_name")}
+            </div>
+            <div className="space-y-1.5">
+              <Label>Nom d'utilisateur</Label>
+              <Input {...register("username")} />
+              {fieldErr("username")}
+            </div>
+            <div className="space-y-1.5">
+              <Label>Mot de passe</Label>
+              <Input type='password' placeholder="••••••••" {...register("password")} />
+              {fieldErr("password")}
+            </div>
+            <div className="space-y-1.5">
+              <Label>Téléphone</Label>
+              <Input placeholder="+226..." {...register("telephone")} />
+              {fieldErr("telephone")}
+            </div>
+            <div className="space-y-1.5">
+              <Label>Email</Label>
+              <Input type="email" {...register("email")} />
+              {fieldErr("email")}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-2 pt-2 border-t">
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
+          <Button type="submit" disabled={submitting}>
+            {submitting ? "Envoi..." : "Creer mon compte"}
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }

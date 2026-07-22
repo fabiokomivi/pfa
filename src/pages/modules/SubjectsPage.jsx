@@ -4,14 +4,14 @@ import { useSubjects } from "@/hooks/useSubjects";
 
 const schema = z.object({
   name: z.string().min(1),
-  coefficient: z.number().min(1).max(10),
+  code: z.string().min(1).max(20),
 });
 const Form = makeForm({
   schema,
-  defaultValues: { name: "", coefficient: 1 },
+  defaultValues: { name: "", code: "" },
   fields: [
     { name: "name", label: "Nom de la matière", span: 2 },
-    { name: "coefficient", label: "Coefficient", type: "number", span: 2 },
+    { name: "code", label: "Code", span: 2 },
   ],
 });
 export default function SubjectsPage() {
@@ -20,7 +20,7 @@ export default function SubjectsPage() {
     <CrudTable title="Matières" resource={subjects} FormComponent={Form} newLabel="Nouvelle matière"
       columns={[
         { key: "name", header: "Nom" },
-        { key: "coefficient", header: "Coefficient" },
+        { key: "code", header: "Code" },
       ]}
     />
   );

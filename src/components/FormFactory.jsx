@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -10,10 +11,15 @@ import { Button } from "@/components/ui-jsx/Button";
  */
 export function makeForm({ schema, fields, defaultValues }) {
   return function GeneratedForm({ initial, onSubmit, submitting }) {
-    const { register, handleSubmit, formState: { errors } } = useForm({
+    const { register, handleSubmit, reset, formState: { errors } } = useForm({
       resolver: zodResolver(schema),
       defaultValues: initial || defaultValues,
     });
+
+    useEffect(() => {
+      reset(initial || defaultValues);
+    }, [initial, defaultValues, reset]);
+
     return (
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div className="grid grid-cols-2 gap-4">

@@ -75,6 +75,27 @@ function delay(ms = 200) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+function parseBody(config) {
+  if (!config.data) return {};
+  if (config.data instanceof FormData) {
+    const parsed = {};
+    for (const [key, value] of config.data.entries()) {
+      const entry = value instanceof File ? { name: value.name, size: value.size, type: value.type } : value;
+      if (parsed[key]) {
+        parsed[key] = Array.isArray(parsed[key]) ? [...parsed[key], entry] : [parsed[key], entry];
+      } else {
+        parsed[key] = entry;
+      }
+    }
+    return parsed;
+  }
+  try {
+    return JSON.parse(config.data || "{}");
+  } catch {
+    return {};
+  }
+}
+
 const collectionFromPath = (url) => {
   const clean = url.replace(/^\/+|\/+$/g, "").split("?")[0];
   const parts = clean.split("/");
@@ -113,14 +134,14 @@ async function handle(config) {
     return item ? { status: 200, data: item } : { status: 404, data: {} };
   }
   if (method === "post") {
-    const body = JSON.parse(config.data || "{}");
+    const body = parseBody(config);
     const item = { id: uid(), ...body };
     db[collection].push(item);
     saveDB(db);
     return { status: 201, data: item };
   }
   if (method === "put" || method === "patch") {
-    const body = JSON.parse(config.data || "{}");
+    const body = parseBody(config);
     const idx = db[collection].findIndex((x) => x.id === id);
     if (idx === -1) return { status: 404, data: {} };
     db[collection][idx] = { ...db[collection][idx], ...body };

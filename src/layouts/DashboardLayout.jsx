@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, Users, GraduationCap, BookOpen, ClipboardList,
-  CreditCard, Calendar, UserX, UserCog, Baby, LogOut, School,
+  CreditCard, Calendar, UserX, UserCog, Baby, LogOut, School, Layers, DoorOpen
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { ROLE_LABELS } from "@/lib/roles";
@@ -9,7 +9,8 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { to: "/dashboard", label: "Tableau de bord", icon: LayoutDashboard, roles: ["ADMIN", "CENSEUR", "ENSEIGNANT", "ELEVE", "PARENT"] },
-  { to: "/utilisateurs", label: "Utilisateurs", icon: UserCog, roles: ["ADMIN"] },
+  { to: "/niveaux", label: "Niveaux", icon: Layers, roles: ["ADMIN"] },
+  { to: "/classes", label: "Classes", icon: DoorOpen, roles: ["ADMIN"] },
   { to: "/eleves", label: "Élèves", icon: GraduationCap, roles: ["ADMIN", "CENSEUR"] },
   { to: "/enseignants", label: "Enseignants", icon: Users, roles: ["ADMIN", "CENSEUR"] },
   { to: "/parents", label: "Parents", icon: Users, roles: ["ADMIN", "CENSEUR"] },
@@ -31,7 +32,7 @@ export default function DashboardLayout() {
 
   const handleLogout = () => {
     logout();
-    navigate("/login", { replace: true });
+    navigate("/", { replace: true });
   };
 
   return (

@@ -7,7 +7,7 @@ import { installMockAdapter } from "./mock-adapter.js";
  * VITE_API_URL n'est pas fournie, pour que l'app tourne sans backend.
  */
 export function createApi() {
-  const baseURL = import.meta.env.VITE_API_URL || "/api";
+  const baseURL = import.meta.env.VITE_API_URL;
   const instance = axios.create({
     baseURL,
     headers: { "Content-Type": "application/json" },
@@ -18,6 +18,9 @@ export function createApi() {
   instance.interceptors.request.use((config) => {
     const token = localStorage.getItem("scolabf_token");
     if (token) config.headers.Authorization = `Bearer ${token}`;
+    if (config.data instanceof FormData) {
+      delete config.headers["Content-Type"];
+    }
     return config;
   });
 

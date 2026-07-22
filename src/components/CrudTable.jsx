@@ -15,12 +15,14 @@ import { useAuth } from "@/contexts/AuthContext";
 export default function CrudTable({
   title, subtitle, resource, columns, FormComponent,
   canWrite = ["ADMIN", "CENSEUR"], newLabel = "Ajouter",
+  canCreate = true, canEdit = true, canDelete = true, renderActions,
 }) {
   const { hasRole } = useAuth();
   const writable = hasRole(canWrite);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const showActions = writable && (canEdit || canDelete || renderActions);
 
   const openNew = () => { setEditing(null); setOpen(true); };
   const openEdit = (row) => { setEditing(row); setOpen(true); };
@@ -44,7 +46,7 @@ export default function CrudTable({
       <PageHeader
         title={title}
         subtitle={subtitle}
-        actions={writable && (
+        actions={writable && canCreate && (
           <Button onClick={openNew}>
             <Plus className="h-4 w-4" /> {newLabel}
           </Button>
@@ -61,7 +63,7 @@ export default function CrudTable({
               <thead className="bg-muted/50 text-left">
                 <tr>
                   {columns.map((c) => <th key={c.key} className="px-4 py-3 font-medium">{c.header}</th>)}
-                  {writable && <th className="px-4 py-3 w-32 text-right">Actions</th>}
+                  {showActions && <th className="px-4 py-3 w-32 text-right">Actions</th>}
                 </tr>
               </thead>
               <tbody>
@@ -72,11 +74,12 @@ export default function CrudTable({
                         {c.render ? c.render(row) : row[c.key]}
                       </td>
                     ))}
-                    {writable && (
+                    {showActions && (
                       <td className="px-4 py-3 text-right">
                         <div className="inline-flex gap-1">
-                          <Button variant="ghost" size="icon" onClick={() => openEdit(row)}><Pencil className="h-4 w-4" /></Button>
-                          <Button variant="ghost" size="icon" onClick={() => onDelete(row)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                          {renderActions?.(row)}
+                          {canEdit && <Button variant="ghost" size="icon" onClick={() => openEdit(row)} aria-label="Modifier"><Pencil className="h-4 w-4" /></Button>}
+                          {canDelete && <Button variant="ghost" size="icon" onClick={() => onDelete(row)} aria-label="Supprimer"><Trash2 className="h-4 w-4 text-destructive" /></Button>}
                         </div>
                       </td>
                     )}

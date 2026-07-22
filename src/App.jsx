@@ -1,11 +1,14 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import Login from "./pages/Login.jsx";
 import NotFound from "./pages/NotFound.jsx";
+import WelcomePage from "./pages/WelcomePage.jsx";
 import DashboardLayout from "./layouts/DashboardLayout.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import RoleRoute from "./components/RoleRoute.jsx";
 import RoleDashboard from "./pages/dashboards/RoleDashboard.jsx";
 import StudentsPage from "./pages/modules/StudentsPage.jsx";
+import ClassesPage from "./pages/modules/ClassesPage.jsx";
+import LevelsPage from "./pages/modules/LevelsPage.jsx";
 import TeachersPage from "./pages/modules/TeachersPage.jsx";
 import ParentsPage from "./pages/modules/ParentsPage.jsx";
 import SubjectsPage from "./pages/modules/SubjectsPage.jsx";
@@ -21,11 +24,11 @@ import MyChildrenPage from "./pages/modules/MyChildrenPage.jsx";
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<WelcomePage />} />
       <Route path="/login" element={<Login />} />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<DashboardLayout />}>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<RoleDashboard />} />
 
           {/* Admin only */}
@@ -36,6 +39,8 @@ export default function App() {
           {/* Admin + Censeur */}
           <Route element={<RoleRoute roles={["ADMIN", "CENSEUR"]} />}>
             <Route path="/eleves" element={<StudentsPage />} />
+            <Route path="/classes" element={<ClassesPage />} />
+            <Route path="/niveaux" element={<LevelsPage />} />
             <Route path="/enseignants" element={<TeachersPage />} />
             <Route path="/parents" element={<ParentsPage />} />
             <Route path="/matieres" element={<SubjectsPage />} />

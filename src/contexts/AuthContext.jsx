@@ -20,6 +20,7 @@ export function AuthProvider({ children }) {
     localStorage.setItem("scolabf_token", data.token);
     localStorage.setItem("scolabf_user", JSON.stringify(data.user));
     setUser(data.user);
+    console.log(data)
     return data.user;
   };
 
